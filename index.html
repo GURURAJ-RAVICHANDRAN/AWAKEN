@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050508" />
+  <title>AWAKEN — Hunter Life System</title>
+  <style>
+    :root {
+      --bg: #050508;
+      --bg-elev: #0c0c12;
+      --panel: #101018;
+      --panel-2: #161622;
+      --border: #252538;
+      --border-glow: #2a2a4a;
+      --cyan: #00e5ff;
+      --cyan-dim: #00b8d4;
+      --violet: #b388ff;
+      --violet-dim: #7c4dff;
+      --gold: #ffd54f;
+      --green: #69f0ae;
+      --red: #ff5252;
+      --text: #e8e8f0;
+      --text-dim: #8a8aa0;
+      --text-muted: #5a5a70;
+      --radius: 10px;
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "Cascadia Code", "SF Mono", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.5;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 229, 255, 0.08), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(179, 136, 255, 0.06), transparent);
+    }
+
+    /* ── Layout ── */
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 1rem 1rem 4rem;
+    }
+
+    header.app-header {
+      text-align: center;
+      padding: 1.5rem 0 1rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+      position: relative;
+    }
+
+    header.app-header::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    }
+
+    .logo {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 0.35em;
+      color: var(--cyan);
+      text-shadow: 0 0 24px rgba(0, 229, 255, 0.45);
+    }
+
+    .logo-sub {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+
+    /* ── Panels ── */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.03), 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .panel-title::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: var(--cyan);
+      border-radius: 1px;
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    /* ── Hunter Profile ── */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 560px) {
+      .profile-grid { grid-template-columns: 1fr; }
+    }
+
+    .hunter-name-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.6rem;
+    }
+
+    .hunter-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed var(--border);
+      padding: 0.15rem 0.3rem;
+      min-width: 120px;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .hunter-name:focus {
+      outline: none;
+      border-bottom-color: var(--cyan);
+    }
+
+    .rank-badge {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      border: 1px solid;
+      letter-spacing: 0.08em;
+    }
+
+    .rank-E { color: #9e9e9e; border-color: #9e9e9e; background: rgba(158,158,158,0.12); }
+    .rank-D { color: #81c784; border-color: #81c784; background: rgba(129,199,132,0.12); }
+    .rank-C { color: #4fc3f7; border-color: #4fc3f7; background: rgba(79,195,247,0.12); }
+    .rank-B { color: #ba68c8; border-color: #ba68c8; background: rgba(186,104,200,0.12); }
+    .rank-A { color: #ffb74d; border-color: #ffb74d; background: rgba(255,183,77,0.12); }
+    .rank-S { color: var(--gold); border-color: var(--gold); background: rgba(255,213,79,0.18); box-shadow: 0 0 12px rgba(255,213,79,0.25); }
+
+    .level-line {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      margin-bottom: 0.4rem;
+    }
+
+    .level-line strong { color: var(--cyan); font-size: 1.15rem; }
+
+    .xp-bar-wrap {
+      height: 10px;
+      background: var(--panel-2);
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 0.35rem;
+    }
+
+    .xp-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan-dim), var(--cyan));
+      border-radius: 4px;
+      transition: width 0.45s ease;
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+    }
+
+    .xp-text {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    .attrs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 480px) {
+      .attrs { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .attr {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.55rem;
+      text-align: center;
+    }
+
+    .attr-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .attr-val {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--violet);
+    }
+
+    /* ── Quests ── */
+    .quest-list { display: flex; flex-direction: column; gap: 0.55rem; }
+
+    .quest {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      transition: border-color 0.2s, opacity 0.2s;
+    }
+
+    .quest.done {
+      opacity: 0.55;
+      border-color: rgba(105, 240, 174, 0.35);
+    }
+
+    .quest-check {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--border-glow);
+      border-radius: 4px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: transparent;
+      color: transparent;
+      transition: all 0.15s;
+    }
+
+    .quest.done .quest-check {
+      background: var(--green);
+      border-color: var(--green);
+      color: #003820;
+    }
+
+    .quest-body { min-width: 0; }
+
+    .quest-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .quest.done .quest-title { text-decoration: line-through; color: var(--text-dim); }
+
+    .quest-meta {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.1rem 0.4rem;
+      border-radius: 3px;
+      background: rgba(0, 229, 255, 0.1);
+      color: var(--cyan-dim);
+      font-family: var(--mono);
+    }
+
+    .tag.diff-easy { background: rgba(105,240,174,0.12); color: var(--green); }
+    .tag.diff-medium { background: rgba(255,213,79,0.12); color: var(--gold); }
+    .tag.diff-hard { background: rgba(255,82,82,0.12); color: var(--red); }
+
+    .quest-xp {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .quest-min {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-top: 0.2rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 1.2rem 0.5rem;
+    }
+
+    /* ── Forms ── */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.7rem;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex: 1 1 140px;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 0.04em;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 0.5rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cyan-dim);
+      box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.15);
+    }
+
+    textarea { resize: vertical; min-height: 64px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      border-color: var(--cyan-dim);
+      background: rgba(0, 229, 255, 0.08);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(0, 184, 212, 0.25), rgba(124, 77, 255, 0.2));
+      border-color: var(--cyan-dim);
+      color: var(--cyan);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.25);
+    }
+
+    .btn-danger {
+      border-color: rgba(255, 82, 82, 0.5);
+      color: var(--red);
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 82, 82, 0.12);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    /* ── Domain assessment ── */
+    .domains {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .domain {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .domain-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      color: var(--text);
+    }
+
+    .domain-stars {
+      display: flex;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+
+    .star-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: var(--mono);
+    }
+
+    .star-btn.active {
+      background: rgba(0, 229, 255, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 8px rgba(0, 229, 255, 0.2);
+    }
+
+    .star-btn.skip {
+      font-size: 0.65rem;
+      width: auto;
+      padding: 0 0.4rem;
+    }
+
+    /* ── Skills ── */
+    .skills {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .skill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem;
+      opacity: 0.4;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+
+    .skill.unlocked {
+      opacity: 1;
+      border-color: rgba(179, 136, 255, 0.45);
+    }
+
+    .skill-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--violet);
+    }
+
+    .skill-req {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .skill-desc {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-top: 0.35rem;
+    }
+
+    /* ── Achievements & Stats ── */
+    .ach-list, .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .ach {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    .ach.got {
+      border-color: rgba(255, 213, 79, 0.4);
+      background: rgba(255, 213, 79, 0.06);
+    }
+
+    .ach-title { font-weight: 600; color: var(--gold); }
+    .ach.got .ach-title { color: var(--gold); }
+    .ach:not(.got) .ach-title { color: var(--text-muted); }
+    .ach-desc { font-size: 0.68rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    .stat-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* ── Check-in history ── */
+    .checkin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .checkin-item {
+      font-size: 0.78rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem 0.65rem;
+      color: var(--text-dim);
+    }
+
+    /* ── Toast ── */
+    #toast-root {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      pointer-events: none;
+      width: min(90vw, 360px);
+    }
+
+    .toast {
+      background: var(--panel);
+      border: 1px solid var(--cyan-dim);
+      color: var(--text);
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.2), 0 8px 24px rgba(0,0,0,0.5);
+      animation: toast-in 0.3s ease;
+      text-align: center;
+    }
+
+    .toast.levelup {
+      border-color: var(--gold);
+      box-shadow: 0 0 28px rgba(255, 213, 79, 0.3);
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Misc ── */
+    .hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      line-height: 1.4;
+    }
+
+    .section-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1rem 0;
+    }
+
+    details.help {
+      margin-top: 0.5rem;
+    }
+
+    details.help summary {
+      cursor: pointer;
+      color: var(--text-dim);
+      font-size: 0.78rem;
+    }
+
+    details.help p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      line-height: 1.45;
+    }
+
+    footer.sys {
+      text-align: center;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="app-header">
+      <div class="logo">AWAKEN</div>
+      <div class="logo-sub">Hunter Life System · Protocol Active</div>
+    </header>
+
+    <!-- PROFILE -->
+    <section class="panel" id="profile-panel">
+      <div class="panel-title">Hunter Profile</div>
+      <div class="profile-grid">
+        <div>
+          <div class="hunter-name-row">
+            <input class="hunter-name" id="hunter-name" type="text" maxlength="24" placeholder="Hunter name" spellcheck="false" />
+            <span class="rank-badge rank-E" id="rank-badge">E</span>
+          </div>
+          <div class="level-line">Level <strong id="level-num">1</strong></div>
+          <div class="xp-bar-wrap"><div class="xp-bar" id="xp-bar" style="width:0%"></div></div>
+          <div class="xp-text" id="xp-text">0 / 100 XP</div>
+        </div>
+        <div class="attrs" id="attrs"></div>
+      </div>
+    </section>
+
+    <!-- DAILY QUESTS -->
+    <section class="panel">
+      <div class="section-actions">
+        <div class="panel-title" style="margin:0">Daily Quests</div>
+        <button type="button" class="btn" id="btn-regen-quests" title="Regenerate today's quests">↻ Refresh</button>
+      </div>
+      <div class="quest-list" id="quest-list"></div>
+      <p class="hint">Quests regenerate on first open each day. Difficulty scales with your level. Incomplete quests do not punish you.</p>
+    </section>
+
+    <!-- CUSTOM QUEST -->
+    <section class="panel">
+      <div class="panel-title">Custom Quest</div>
+      <div class="form-row">
+        <label class="field" style="flex:2">Action
+          <input type="text" id="custom-title" placeholder="e.g. 20-minute walk after lunch" maxlength="80" />
+        </label>
+        <label class="field">Domain
+          <select id="custom-domain"></select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field">Minimum version
+          <input type="text" id="custom-min" placeholder="e.g. 5-minute walk" maxlength="60" />
+        </label>
+        <label class="field">XP
+          <input type="number" id="custom-xp" value="15" min="5" max="100" />
+        </label>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-add-quest">Add Quest</button>
+    </section>
+
+    <!-- LIFE ASSESSMENT -->
+    <section class="panel">
+      <div class="panel-title">Life Assessment</div>
+      <p class="hint" style="margin-top:0;margin-bottom:0.75rem">Rate the last 2–4 weeks. 1 = struggling · 5 = sustainable. Skip if unknown. Ratings guide daily quest themes.</p>
+      <div class="domains" id="domains"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btn-save-assess">Save Assessment</button>
+        <button type="button" class="btn" id="btn-clear-assess">Clear Ratings</button>
+      </div>
+    </section>
+
+    <!-- CHECK-IN -->
+    <section class="panel">
+      <div class="panel-title">Daily Check-in</div>
+      <div class="form-row">
+        <label class="field">Energy (1–5)
+          <input type="number" id="ci-energy" min="1" max="5" placeholder="—" />
+        </label>
+        <label class="field">Mood (1–5)
+          <input type="number" id="ci-mood" min="1" max="5" placeholder="—" />
+        </label>
+        <label class="field">Sleep (hrs)
+          <input type="number" id="ci-sleep" min="0" max="24" step="0.5" placeholder="—" />
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field">Movement
+          <input type="text" id="ci-move" placeholder="e.g. walked 20 min" maxlength="40" />
+        </label>
+        <label class="field">Food pattern
+          <input type="text" id="ci-food" placeholder="e.g. regular meals" maxlength="40" />
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field">Win
+          <input type="text" id="ci-win" placeholder="One small win" maxlength="80" />
+        </label>
+        <label class="field">Blocker
+          <input type="text" id="ci-block" placeholder="What got in the way" maxlength="80" />
+        </label>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-checkin">Save Check-in</button>
+      <div class="divider"></div>
+      <div class="panel-title" style="font-size:0.65rem">Recent Check-ins</div>
+      <div class="checkin-list" id="checkin-list"></div>
+    </section>
+
+    <!-- SKILL TREE -->
+    <section class="panel">
+      <div class="panel-title">Skill Tree</div>
+      <div class="skills" id="skills"></div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section class="panel">
+      <div class="panel-title">Achievements</div>
+      <div class="ach-list" id="achievements"></div>
+    </section>
+
+    <!-- STATS -->
+    <section class="panel">
+      <div class="panel-title">Statistics</div>
+      <div class="stats-grid" id="stats"></div>
+    </section>
+
+    <!-- DATA -->
+    <section class="panel">
+      <div class="panel-title">Data Protocol</div>
+      <p class="hint" style="margin-top:0">All progress is stored in this browser only. Export regularly. No data is uploaded by this site.</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btn-export">Export JSON</button>
+        <button type="button" class="btn" id="btn-import">Import JSON</button>
+        <button type="button" class="btn btn-danger" id="btn-erase">Erase All Data</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json,.json" hidden />
+      <details class="help">
+        <summary>System notes</summary>
+        <p>This is a motivational RPG frame over a reflective life tool. Points, ranks, and levels are game feedback — not measures of your worth. Ratings are subjective prompts, not diagnoses. If distress is persistent or severe, seek qualified support. Incomplete days do not remove XP or break progress.</p>
+      </details>
+    </section>
+
+    <footer class="sys">AWAKEN · LOCAL PROTOCOL · NO SERVER</footer>
+  </div>
+
+  <div id="toast-root"></div>
+
+  <script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "awaken_v1";
+  const ATTRS = ["Strength", "Intelligence", "Discipline", "Vitality", "Perception", "Charisma"];
+  const DOMAINS = [
+    { id: "health", name: "Health", attr: "Vitality" },
+    { id: "nutrition", name: "Nutrition", attr: "Vitality" },
+    { id: "movement", name: "Movement", attr: "Strength" },
+    { id: "sleep", name: "Sleep & Recovery", attr: "Vitality" },
+    { id: "mental", name: "Mental Well-being", attr: "Perception" },
+    { id: "relationships", name: "Relationships", attr: "Charisma" },
+    { id: "learning", name: "Learning & Skills", attr: "Intelligence" },
+    { id: "career", name: "Career & Contribution", attr: "Intelligence" },
+    { id: "finances", name: "Finances", attr: "Discipline" },
+    { id: "discipline", name: "Discipline & Routines", attr: "Discipline" },
+    { id: "environment", name: "Environment & Lifestyle", attr: "Perception" },
+    { id: "joy", name: "Joy & Purpose", attr: "Charisma" }
+  ];
+
+  const SKILLS = [
+    { id: "morning", name: "Morning Protocol", reqLevel: 2, desc: "+2 XP on Discipline quests" },
+    { id: "focus", name: "Focus Window", reqLevel: 4, desc: "+2 XP on Intelligence quests" },
+    { id: "recovery", name: "Recovery Protocol", reqLevel: 6, desc: "+2 XP on Vitality quests" },
+    { id: "shadow", name: "Shadow Step", reqLevel: 8, desc: "Custom quests grant +5 XP" },
+    { id: "monarch", name: "Rising Monarch", reqLevel: 12, desc: "All quests +3 XP" },
+    { id: "system", name: "System Resonance", reqLevel: 18, desc: "Daily quest count +1" }
+  ];
+
+  const ACHIEVEMENTS = [
+    { id: "first_assess", name: "First Scan", desc: "Complete a life assessment" },
+    { id: "first_quest", name: "First Clear", desc: "Complete any quest" },
+    { id: "quests_10", name: "Hunter Initiate", desc: "Complete 10 quests" },
+    { id: "quests_50", name: "Gate Runner", desc: "Complete 50 quests" },
+    { id: "level_5", name: "Awakened", desc: "Reach level 5" },
+    { id: "level_10", name: "Rank Climber", desc: "Reach level 10" },
+    { id: "rank_c", name: "C-Rank", desc: "Attain rank C" },
+    { id: "rank_a", name: "A-Rank", desc: "Attain rank A" },
+    { id: "checkins_7", name: "Seven Days", desc: "Log 7 check-ins" },
+    { id: "custom_5", name: "Self-Directed", desc: "Complete 5 custom quests" }
+  ];
+
+  const QUEST_POOL = [
+    { title: "Complete a focused work block (25–45 min)", domain: "career", attr: "Intelligence", base: 12 },
+    { title: "Read or study for 20 minutes", domain: "learning", attr: "Intelligence", base: 12 },
+    { title: "Move your body for 15+ minutes", domain: "movement", attr: "Strength", base: 14 },
+    { title: "Drink water regularly through the day", domain: "health", attr: "Vitality", base: 8 },
+    { title: "Prepare one balanced meal", domain: "nutrition", attr: "Vitality", base: 12 },
+    { title: "Set a wind-down alarm and protect sleep", domain: "sleep", attr: "Vitality", base: 14 },
+    { title: "Write three lines of reflection or gratitude", domain: "mental", attr: "Perception", base: 10 },
+    { title: "Message or connect with someone you care about", domain: "relationships", attr: "Charisma", base: 12 },
+    { title: "Clear one small clutter zone (5–10 min)", domain: "environment", attr: "Perception", base: 10 },
+    { title: "Track one expense or review a budget line", domain: "finances", attr: "Discipline", base: 12 },
+    { title: "Follow a morning or evening routine step", domain: "discipline", attr: "Discipline", base: 10 },
+    { title: "Do one activity purely for enjoyment", domain: "joy", attr: "Charisma", base: 10 },
+    { title: "Take a short walk outdoors", domain: "movement", attr: "Strength", base: 12 },
+    { title: "Practice 5 minutes of stillness or breathing", domain: "mental", attr: "Perception", base: 10 },
+    { title: "Complete one overdue micro-task", domain: "discipline", attr: "Discipline", base: 12 },
+    { title: "Stretch for 5–10 minutes", domain: "movement", attr: "Strength", base: 8 },
+    { title: "Plan tomorrow’s top three priorities", domain: "career", attr: "Intelligence", base: 10 },
+    { title: "Eat a vegetable or fruit with a meal", domain: "nutrition", attr: "Vitality", base: 8 }
+  ];
+
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function xpForLevel(level) {
+    return level * 100;
+  }
+
+  function rankFromLevel(level) {
+    if (level >= 25) return "S";
+    if (level >= 18) return "A";
+    if (level >= 12) return "B";
+    if (level >= 7) return "C";
+    if (level >= 3) return "D";
+    return "E";
+  }
+
+  function defaultState() {
+    const attrs = {};
+    ATTRS.forEach(a => { attrs[a] = 10; });
+    return {
+      version: 1,
+      name: "Hunter",
+      level: 1,
+      xp: 0,
+      attrs,
+      assessment: {},
+      dailyQuests: [],
+      lastQuestDate: "",
+      customQuestsCompleted: 0,
+      totalQuestsCompleted: 0,
+      checkins: [],
+      achievements: {},
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== "object") return defaultState();
+      // light migration / defaults
+      const base = defaultState();
+      const merged = Object.assign(base, data);
+      if (!merged.attrs) merged.attrs = base.attrs;
+      ATTRS.forEach(a => {
+        if (typeof merged.attrs[a] !== "number") merged.attrs[a] = 10;
+      });
+      if (!Array.isArray(merged.dailyQuests)) merged.dailyQuests = [];
+      if (!Array.isArray(merged.checkins)) merged.checkins = [];
+      if (!merged.achievements) merged.achievements = {};
+      if (!merged.assessment) merged.assessment = {};
+      return merged;
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  let state = loadState();
+
+  function toast(msg, levelup) {
+    const root = document.getElementById("toast-root");
+    const el = document.createElement("div");
+    el.className = "toast" + (levelup ? " levelup" : "");
+    el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transition = "opacity 0.3s";
+      setTimeout(() => el.remove(), 300);
+    }, 2800);
+  }
+
+  function grantXP(amount, sourceAttr) {
+    let bonus = 0;
+    if (state.level >= 2 && sourceAttr === "Discipline") bonus += 2;
+    if (state.level >= 4 && sourceAttr === "Intelligence") bonus += 2;
+    if (state.level >= 6 && sourceAttr === "Vitality") bonus += 2;
+    if (state.level >= 18) bonus += 3;
+    const total = amount + bonus;
+    state.xp += total;
+    let leveled = false;
+    while (state.xp >= xpForLevel(state.level)) {
+      state.xp -= xpForLevel(state.level);
+      state.level += 1;
+      leveled = true;
+      // small attribute bump on level-up
+      const key = ATTRS[Math.floor(Math.random() * ATTRS.length)];
+      state.attrs[key] = (state.attrs[key] || 10) + 1;
+    }
+    if (sourceAttr && state.attrs[sourceAttr] != null) {
+      state.attrs[sourceAttr] = Math.min(99, (state.attrs[sourceAttr] || 10) + 1);
+    }
+    checkAchievements();
+    saveState();
+    renderAll();
+    if (leveled) {
+      toast("LEVEL UP — You are now Level " + state.level + " · Rank " + rankFromLevel(state.level), true);
+    }
+    return total;
+  }
+
+  function checkAchievements() {
+    const a = state.achievements;
+    if (Object.keys(state.assessment).length >= 1) a.first_assess = true;
+    if (state.totalQuestsCompleted >= 1) a.first_quest = true;
+    if (state.totalQuestsCompleted >= 10) a.quests_10 = true;
+    if (state.totalQuestsCompleted >= 50) a.quests_50 = true;
+    if (state.level >= 5) a.level_5 = true;
+    if (state.level >= 10) a.level_10 = true;
+    const r = rankFromLevel(state.level);
+    if (["C", "B", "A", "S"].includes(r)) a.rank_c = true;
+    if (["A", "S"].includes(r)) a.rank_a = true;
+    if (state.checkins.length >= 7) a.checkins_7 = true;
+    if (state.customQuestsCompleted >= 5) a.custom_5 = true;
+  }
+
+  function difficultyForLevel(level) {
+    if (level >= 12) return "hard";
+    if (level >= 5) return "medium";
+    return "easy";
+  }
+
+  function xpForQuest(base, level, diff) {
+    let mult = 1;
+    if (diff === "medium") mult = 1.35;
+    if (diff === "hard") mult = 1.7;
+    let xp = Math.round(base * mult + level * 1.5);
+    if (state.level >= 8) xp += 5;
+    return Math.max(5, xp);
+  }
+
+  function pickQuests() {
+    const n = state.level >= 18 ? 6 : state.level >= 8 ? 5 : 4;
+    const lowDomains = [];
+    DOMAINS.forEach(d => {
+      const v = state.assessment[d.id];
+      if (typeof v === "number" && v <= 2) lowDomains.push(d.id);
+    });
+    const pool = QUEST_POOL.slice();
+    // prefer low-rated domains
+    pool.sort((a, b) => {
+      const aLow = lowDomains.includes(a.domain) ? 0 : 1;
+      const bLow = lowDomains.includes(b.domain) ? 0 : 1;
+      if (aLow !== bLow) return aLow - bLow;
+      return Math.random() - 0.5;
+    });
+    // shuffle remaining lightly
+    for (let i = pool.length - 1; i > 0; i--) {
+      if (Math.random() > 0.55) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+    }
+    const chosen = [];
+    const used = new Set();
+    for (const q of pool) {
+      if (chosen.length >= n) break;
+      if (used.has(q.title)) continue;
+      used.add(q.title);
+      const diff = difficultyForLevel(state.level);
+      chosen.push({
+        id: "dq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        title: q.title,
+        domain: q.domain,
+        attr: q.attr,
+        difficulty: diff,
+        xp: xpForQuest(q.base, state.level, diff),
+        min: "Do a lighter version if needed",
+        done: false,
+        custom: false
+      });
+    }
+    return chosen;
+  }
+
+  function ensureDailyQuests(force) {
+    const t = todayStr();
+    if (!force && state.lastQuestDate === t && state.dailyQuests.length) return;
+    // keep incomplete custom quests from today if any — but we regenerate system ones
+    const customs = (state.dailyQuests || []).filter(q => q.custom && !q.done && state.lastQuestDate === t);
+    state.dailyQuests = pickQuests().concat(customs);
+    state.lastQuestDate = t;
+    saveState();
+    if (!force) toast("Daily quests generated.");
+  }
+
+  function completeQuest(id) {
+    const q = state.dailyQuests.find(x => x.id === id);
+    if (!q || q.done) return;
+    q.done = true;
+    state.totalQuestsCompleted = (state.totalQuestsCompleted || 0) + 1;
+    if (q.custom) state.customQuestsCompleted = (state.customQuestsCompleted || 0) + 1;
+    const gained = grantXP(q.xp, q.attr);
+    toast("Quest complete · +" + gained + " XP");
+  }
+
+  // ── Render ──
+  function renderProfile() {
+    document.getElementById("hunter-name").value = state.name || "Hunter";
+    const rank = rankFromLevel(state.level);
+    const badge = document.getElementById("rank-badge");
+    badge.textContent = rank;
+    badge.className = "rank-badge rank-" + rank;
+    document.getElementById("level-num").textContent = state.level;
+    const need = xpForLevel(state.level);
+    const pct = Math.min(100, Math.round((state.xp / need) * 100));
+    document.getElementById("xp-bar").style.width = pct + "%";
+    document.getElementById("xp-text").textContent = state.xp + " / " + need + " XP";
+    const attrsEl = document.getElementById("attrs");
+    attrsEl.innerHTML = ATTRS.map(a =>
+      '<div class="attr"><div class="attr-label">' + a + '</div><div class="attr-val">' + (state.attrs[a] || 10) + '</div></div>'
+    ).join("");
+  }
+
+  function renderQuests() {
+    const list = document.getElementById("quest-list");
+    if (!state.dailyQuests.length) {
+      list.innerHTML = '<div class="empty-state">No quests yet. They generate on first visit each day.</div>';
+      return;
+    }
+    list.innerHTML = state.dailyQuests.map(q => {
+      const dom = DOMAINS.find(d => d.id === q.domain);
+      const dname = dom ? dom.name : (q.domain || "General");
+      return (
+        '<div class="quest' + (q.done ? " done" : "") + '" data-id="' + q.id + '">' +
+          '<button type="button" class="quest-check" aria-label="Complete">' + (q.done ? "✓" : "") + '</button>' +
+          '<div class="quest-body">' +
+            '<div class="quest-title">' + escapeHtml(q.title) + '</div>' +
+            '<div class="quest-meta">' +
+              '<span class="tag">' + escapeHtml(dname) + '</span>' +
+              '<span class="tag diff-' + q.difficulty + '">' + q.difficulty + '</span>' +
+              (q.custom ? '<span class="tag">custom</span>' : '') +
+            '</div>' +
+            (q.min ? '<div class="quest-min">' + escapeHtml(q.min) + '</div>' : '') +
+          '</div>' +
+          '<div class="quest-xp">+' + q.xp + ' XP</div>' +
+        '</div>'
+      );
+    }).join("");
+    list.querySelectorAll(".quest-check").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.closest(".quest").dataset.id;
+        completeQuest(id);
+      });
+    });
+  }
+
+  function renderDomains() {
+    const el = document.getElementById("domains");
+    el.innerHTML = DOMAINS.map(d => {
+      const val = state.assessment[d.id];
+      let stars = "";
+      for (let i = 1; i <= 5; i++) {
+        stars += '<button type="button" class="star-btn' + (val === i ? " active" : "") + '" data-domain="' + d.id + '" data-val="' + i + '">' + i + '</button>';
+      }
+      stars += '<button type="button" class="star-btn skip' + (val == null ? " active" : "") + '" data-domain="' + d.id + '" data-val="skip">skip</button>';
+      return '<div class="domain"><div class="domain-name">' + d.name + '</div><div class="domain-stars">' + stars + '</div></div>';
+    }).join("");
+    el.querySelectorAll(".star-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.domain;
+        const v = btn.dataset.val;
+        if (v === "skip") delete state.assessment[id];
+        else state.assessment[id] = parseInt(v, 10);
+        renderDomains();
+      });
+    });
+  }
+
+  function renderSkills() {
+    const el = document.getElementById("skills");
+    el.innerHTML = SKILLS.map(s => {
+      const unlocked = state.level >= s.reqLevel;
+      return (
+        '<div class="skill' + (unlocked ? " unlocked" : "") + '">' +
+          '<div class="skill-name">' + s.name + '</div>' +
+          '<div class="skill-req">Requires Level ' + s.reqLevel + (unlocked ? " · Unlocked" : "") + '</div>' +
+          '<div class="skill-desc">' + s.desc + '</div>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  function renderAchievements() {
+    const el = document.getElementById("achievements");
+    el.innerHTML = ACHIEVEMENTS.map(a => {
+      const got = !!state.achievements[a.id];
+      return (
+        '<div class="ach' + (got ? " got" : "") + '">' +
+          '<div class="ach-title">' + (got ? "★ " : "") + a.name + '</div>' +
+          '<div class="ach-desc">' + a.desc + '</div>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  function renderStats() {
+    const el = document.getElementById("stats");
+    const assessed = Object.keys(state.assessment).filter(k => typeof state.assessment[k] === "number").length;
+    const doneToday = state.dailyQuests.filter(q => q.done).length;
+    const items = [
+      { label: "Total XP Earned*", val: estimateTotalXP() },
+      { label: "Quests Cleared", val: state.totalQuestsCompleted || 0 },
+      { label: "Check-ins", val: state.checkins.length },
+      { label: "Domains Rated", val: assessed + "/12" },
+      { label: "Today Done", val: doneToday + "/" + state.dailyQuests.length },
+      { label: "Custom Clears", val: state.customQuestsCompleted || 0 }
+    ];
+    el.innerHTML = items.map(i =>
+      '<div class="stat-card"><div class="stat-val">' + i.val + '</div><div class="stat-label">' + i.label + '</div></div>'
+    ).join("");
+  }
+
+  function estimateTotalXP() {
+    // approximate from level + current xp
+    let total = state.xp;
+    for (let L = 1; L < state.level; L++) total += xpForLevel(L);
+    return total;
+  }
+
+  function renderCheckins() {
+    const el = document.getElementById("checkin-list");
+    if (!state.checkins.length) {
+      el.innerHTML = '<div class="empty-state">No check-ins yet.</div>';
+      return;
+    }
+    const recent = state.checkins.slice(0, 8);
+    el.innerHTML = recent.map(c => {
+      const parts = [c.date];
+      if (c.energy) parts.push("E" + c.energy);
+      if (c.mood) parts.push("M" + c.mood);
+      if (c.sleep != null && c.sleep !== "") parts.push(c.sleep + "h sleep");
+      if (c.win) parts.push("win: " + c.win);
+      return '<div class="checkin-item">' + escapeHtml(parts.join(" · ")) + '</div>';
+    }).join("");
+  }
+
+  function renderCustomDomainSelect() {
+    const sel = document.getElementById("custom-domain");
+    sel.innerHTML = DOMAINS.map(d => '<option value="' + d.id + '">' + d.name + '</option>').join("");
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderAll() {
+    renderProfile();
+    renderQuests();
+    renderDomains();
+    renderSkills();
+    renderAchievements();
+    renderStats();
+    renderCheckins();
+  }
+
+  // ── Events ──
+  document.getElementById("hunter-name").addEventListener("change", (e) => {
+    state.name = (e.target.value || "Hunter").trim().slice(0, 24);
+    saveState();
+  });
+
+  document.getElementById("btn-regen-quests").addEventListener("click", () => {
+    ensureDailyQuests(true);
+    toast("Quests refreshed for today.");
+    renderQuests();
+    renderStats();
+  });
+
+  document.getElementById("btn-add-quest").addEventListener("click", () => {
+    const title = document.getElementById("custom-title").value.trim();
+    if (!title) {
+      toast("Enter an action first.");
+      return;
+    }
+    const domainId = document.getElementById("custom-domain").value;
+    const dom = DOMAINS.find(d => d.id === domainId);
+    const min = document.getElementById("custom-min").value.trim();
+    let xp = parseInt(document.getElementById("custom-xp").value, 10) || 15;
+    xp = Math.min(100, Math.max(5, xp));
+    if (state.level >= 8) xp += 5;
+    state.dailyQuests.push({
+      id: "cq_" + Date.now(),
+      title,
+      domain: domainId,
+      attr: dom ? dom.attr : "Discipline",
+      difficulty: difficultyForLevel(state.level),
+      xp,
+      min: min || "Minimum viable version if energy is low",
+      done: false,
+      custom: true
+    });
+    document.getElementById("custom-title").value = "";
+    document.getElementById("custom-min").value = "";
+    saveState();
+    renderQuests();
+    toast("Custom quest added.");
+  });
+
+  document.getElementById("btn-save-assess").addEventListener("click", () => {
+    checkAchievements();
+    saveState();
+    toast("Assessment saved. Quest themes will adapt.");
+    renderAchievements();
+    renderStats();
+  });
+
+  document.getElementById("btn-clear-assess").addEventListener("click", () => {
+    state.assessment = {};
+    saveState();
+    renderDomains();
+    renderStats();
+    toast("Ratings cleared.");
+  });
+
+  document.getElementById("btn-checkin").addEventListener("click", () => {
+    const entry = {
+      date: todayStr(),
+      energy: document.getElementById("ci-energy").value || null,
+      mood: document.getElementById("ci-mood").value || null,
+      sleep: document.getElementById("ci-sleep").value || null,
+      move: document.getElementById("ci-move").value.trim() || null,
+      food: document.getElementById("ci-food").value.trim() || null,
+      win: document.getElementById("ci-win").value.trim() || null,
+      block: document.getElementById("ci-block").value.trim() || null,
+      at: new Date().toISOString()
+    };
+    state.checkins.unshift(entry);
+    if (state.checkins.length > 60) state.checkins.length = 60;
+    checkAchievements();
+    saveState();
+    ["ci-energy","ci-mood","ci-sleep","ci-move","ci-food","ci-win","ci-block"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    renderCheckins();
+    renderAchievements();
+    renderStats();
+    toast("Check-in logged.");
+  });
+
+  document.getElementById("btn-export").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "awaken-backup-" + todayStr() + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast("Export ready.");
+  });
+
+  document.getElementById("btn-import").addEventListener("click", () => {
+    document.getElementById("import-file").click();
+  });
+
+  document.getElementById("import-file").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || typeof data !== "object") throw new Error("Invalid");
+        state = Object.assign(defaultState(), data);
+        ATTRS.forEach(a => {
+          if (typeof state.attrs[a] !== "number") state.attrs[a] = 10;
+        });
+        saveState();
+        ensureDailyQuests(false);
+        renderAll();
+        toast("Data imported.");
+      } catch (err) {
+        toast("Import failed — invalid JSON.");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("btn-erase").addEventListener("click", () => {
+    if (!confirm("Erase all AWAKEN data in this browser? This cannot be undone.")) return;
+    state = defaultState();
+    saveState();
+    ensureDailyQuests(true);
+    renderAll();
+    toast("All local data erased.");
+  });
+
+  // boot
+  renderCustomDomainSelect();
+  ensureDailyQuests(false);
+  checkAchievements();
+  saveState();
+  renderAll();
+})();
+  </script>
+</body>
+</html>
